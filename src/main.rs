@@ -1,3 +1,4 @@
+pub mod collector;
 pub mod event;
 pub mod history;
 pub mod model;
