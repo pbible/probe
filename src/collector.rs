@@ -107,7 +107,7 @@ impl Collector {
             .map(|p| ProcInfo {
                 pid: p.pid().as_u32(),
                 name: p.name().to_string_lossy().into_owned(),
-                cpu: p.cpu_usage(),
+                cpu: p.cpu_usage() / core_count,
                 mem: p.memory(),
                 status: format!("{:?}", p.status()),
                 user: p
