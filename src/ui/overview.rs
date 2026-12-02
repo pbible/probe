@@ -1,14 +1,17 @@
 // //! Overview tab: CPU history, network sparklines, memory and per-core bars.
-//
+
+use ratatui::prelude::*;
+
 // use ratatui::prelude::*;
 // use ratatui::symbols::Marker;
 // use ratatui::widgets::{Axis, Chart, Dataset, GraphType, Sparkline};
 //
 // use super::widgets::{block, usage_bar};
-// use crate::app::App;
+use crate::app::App;
 // use crate::history::{HISTORY_LEN, RingBuf};
 // use crate::util::{fmt_bytes, fmt_rate};
-//
+
+pub fn render(frame: &mut Frame, area: Rect, app: &App) {}
 // pub fn render(frame: &mut Frame, area: Rect, app: &App) {
 //     let [left, right] =
 //         Layout::horizontal([Constraint::Percentage(58), Constraint::Percentage(42)]).areas(area);

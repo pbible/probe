@@ -1,14 +1,19 @@
 // //! Processes tab: sortable, filterable table with a kill confirmation popup.
-//
+
+use ratatui::prelude::*;
+
 // use ratatui::prelude::*;
 // use ratatui::widgets::{
 //     Cell, Clear, Paragraph, Row, Scrollbar, ScrollbarOrientation, ScrollbarState, Table, Wrap,
 // };
-//
+
+use crate::app::App;
+
 // use super::widgets::{block, centered_rect};
 // use crate::app::{App, Mode, SortKey};
 // use crate::util::fmt_bytes;
-//
+
+pub fn render(frame: &mut Frame, area: Rect, app: &App) {}
 // pub fn render(frame: &mut Frame, area: Rect, app: &mut App) {
 //     let t = app.theme;
 //     let show_filter = app.mode == Mode::Search || !app.search.is_empty();
@@ -100,6 +105,7 @@
 //     );
 // }
 //
+pub fn render_kill_popup(frame: &mut Frame, area: Rect, app: &App, pid: u32, name: &str) {}
 // pub fn render_kill_popup(frame: &mut Frame, area: Rect, app: &App, pid: u32, name: &str) {
 //     let t = &app.theme;
 //     let popup = centered_rect(52, 6, area);

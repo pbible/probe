@@ -40,22 +40,22 @@ pub fn render(frame: &mut Frame, app: &mut App) {
 
     render_header(frame, header, app);
     render_tabs(frame, tabs, app);
-    // match app.tab {
-    //     Tab::Overview => overview::render(frame, body, app),
-    //     Tab::Processes => processes::render(frame, body, app),
-    //     Tab::Network => network::render(frame, body, app),
-    //     Tab::Disks => disks::render(frame, body, app),
-    // }
+    match app.tab {
+        Tab::Overview => overview::render(frame, body, app),
+        Tab::Processes => processes::render(frame, body, app),
+        Tab::Network => network::render(frame, body, app),
+        Tab::Disks => disks::render(frame, body, app),
+    }
     render_footer(frame, footer, app);
 
     match app.mode.clone() {
         Mode::ConfirmKill { pid, name } => {
-            //processes::render_kill_popup(frame, area, app, pid, &name);
+            processes::render_kill_popup(frame, area, app, pid, &name);
         }
         Mode::Help => {
             let popup = widgets::centered_rect(60, 21, area);
             frame.render_widget(Clear, popup);
-            //help::render(frame, popup, app);
+            help::render(frame, popup, app);
         }
         Mode::Normal | Mode::Search => {}
     }
