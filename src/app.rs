@@ -370,253 +370,244 @@ mod tests {
 
     use super::*;
     use crate::model::sample;
-}
 
-// #[cfg(test)]
-// mod tests {
-//     use std::sync::mpsc;
-//
-//     use ratatui::crossterm::event::KeyEventKind;
-//
-//     use super::*;
-//     use crate::model::sample;
-//
-//     fn fresh() -> (App, mpsc::Receiver<Command>) {
-//         let (tx, rx) = mpsc::channel();
-//         let mut app = App::new(Theme::dark(), Arc::new(AtomicU64::new(1000)), tx);
-//         app.handle_event(Event::Snapshot(Box::new(sample::snapshot())));
-//         (app, rx)
-//     }
-//
-//     fn press(app: &mut App, code: KeyCode) {
-//         let mut key = KeyEvent::new(code, KeyModifiers::NONE);
-//         key.kind = KeyEventKind::Press;
-//         app.handle_event(Event::Key(key));
-//     }
-//
-//     fn names(app: &App) -> Vec<&str> {
-//         app.view
-//             .iter()
-//             .map(|&i| app.snapshot.procs[i].name.as_str())
-//             .collect()
-//     }
-//
-//     #[test]
-//     fn default_sort_is_cpu_descending() {
-//         let (app, _) = fresh();
-//         assert_eq!(
-//             names(&app),
-//             ["firefox", "rust-analyzer", "Code", "init", "zsh"]
-//         );
-//     }
-//
-//     #[test]
-//     fn sort_keys_and_direction_toggle() {
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::Tab); // -> Processes
-//         assert_eq!(app.tab, Tab::Processes);
-//
-//         press(&mut app, KeyCode::Char('m'));
-//         assert_eq!(names(&app)[0], "firefox"); // most memory first
-//
-//         press(&mut app, KeyCode::Char('n')); // name A-Z, case-insensitive
-//         assert_eq!(
-//             names(&app),
-//             ["Code", "firefox", "init", "rust-analyzer", "zsh"]
-//         );
-//
-//         press(&mut app, KeyCode::Char('n')); // same key reverses
-//         assert_eq!(names(&app)[0], "zsh");
-//
-//         press(&mut app, KeyCode::Char('p'));
-//         assert_eq!(names(&app)[0], "init"); // PID 1 first
-//     }
-//
-//     #[test]
-//     fn sort_keys_do_nothing_outside_processes_tab() {
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::Char('n'));
-//         assert_eq!(app.sort, SortKey::Cpu);
-//     }
-//
-//     #[test]
-//     fn selection_follows_pid_when_order_changes() {
-//         let (mut app, _) = fresh();
-//         app.tab = Tab::Processes;
-//         press(&mut app, KeyCode::Down); // rust-analyzer
-//         assert_eq!(app.selected_process().unwrap().name, "rust-analyzer");
-//
-//         press(&mut app, KeyCode::Char('n')); // re-sort by name
-//         assert_eq!(app.selected_process().unwrap().name, "rust-analyzer");
-//     }
-//
-//     #[test]
-//     fn selection_is_clamped() {
-//         let (mut app, _) = fresh();
-//         app.tab = Tab::Processes;
-//         press(&mut app, KeyCode::Up);
-//         assert_eq!(app.table_state.selected(), Some(0));
-//         press(&mut app, KeyCode::End);
-//         assert_eq!(app.table_state.selected(), Some(4));
-//         press(&mut app, KeyCode::PageDown);
-//         assert_eq!(app.table_state.selected(), Some(4));
-//         press(&mut app, KeyCode::Home);
-//         assert_eq!(app.table_state.selected(), Some(0));
-//     }
-//
-//     #[test]
-//     fn search_filters_by_name_user_and_pid() {
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::Char('/'));
-//         assert_eq!(app.mode, Mode::Search);
-//         assert_eq!(app.tab, Tab::Processes);
-//
-//         for c in "RUST".chars() {
-//             press(&mut app, KeyCode::Char(c));
-//         }
-//         assert_eq!(names(&app), ["rust-analyzer"]);
-//
-//         press(&mut app, KeyCode::Enter);
-//         assert_eq!(app.mode, Mode::Normal);
-//         assert_eq!(names(&app), ["rust-analyzer"]); // filter is kept
-//
-//         press(&mut app, KeyCode::Esc); // clears the filter
-//         assert_eq!(app.view.len(), 5);
-//
-//         press(&mut app, KeyCode::Char('/'));
-//         for c in "alice".chars() {
-//             press(&mut app, KeyCode::Char(c));
-//         }
-//         assert_eq!(app.view.len(), 4);
-//
-//         press(&mut app, KeyCode::Esc); // cancels search and filter
-//         assert_eq!(app.mode, Mode::Normal);
-//         assert_eq!(app.view.len(), 5);
-//
-//         press(&mut app, KeyCode::Char('/'));
-//         for c in "200".chars() {
-//             press(&mut app, KeyCode::Char(c));
-//         }
-//         assert_eq!(names(&app), ["zsh"]);
-//     }
-//
-//     #[test]
-//     fn q_is_typed_not_quit_while_searching() {
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::Char('/'));
-//         press(&mut app, KeyCode::Char('q'));
-//         assert!(!app.should_quit);
-//         assert_eq!(app.search, "q");
-//     }
-//
-//     #[test]
-//     fn empty_filter_result_clears_selection() {
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::Char('/'));
-//         for c in "zzzz".chars() {
-//             press(&mut app, KeyCode::Char(c));
-//         }
-//         assert!(app.view.is_empty());
-//         assert_eq!(app.table_state.selected(), None);
-//         assert!(app.selected_process().is_none());
-//     }
-//
-//     #[test]
-//     fn kill_needs_confirmation() {
-//         let (mut app, rx) = fresh();
-//         app.tab = Tab::Processes;
-//         press(&mut app, KeyCode::Char('K'));
-//         assert_eq!(
-//             app.mode,
-//             Mode::ConfirmKill {
-//                 pid: 42,
-//                 name: "firefox".into()
-//             }
-//         );
-//         press(&mut app, KeyCode::Char('n'));
-//         assert_eq!(app.mode, Mode::Normal);
-//         assert!(rx.try_recv().is_err());
-//
-//         press(&mut app, KeyCode::Char('K'));
-//         press(&mut app, KeyCode::Char('y'));
-//         assert_eq!(app.mode, Mode::Normal);
-//         assert_eq!(rx.try_recv(), Ok(Command::Kill(42)));
-//     }
-//
-//     #[test]
-//     fn kill_key_only_works_on_processes_tab() {
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::Char('K'));
-//         assert_eq!(app.mode, Mode::Normal);
-//     }
-//
-//     #[test]
-//     fn tabs_cycle_and_jump() {
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::BackTab);
-//         assert_eq!(app.tab, Tab::Disks);
-//         press(&mut app, KeyCode::Tab);
-//         assert_eq!(app.tab, Tab::Overview);
-//         press(&mut app, KeyCode::Char('3'));
-//         assert_eq!(app.tab, Tab::Network);
-//         press(&mut app, KeyCode::Char('4'));
-//         assert_eq!(app.tab, Tab::Disks);
-//         press(&mut app, KeyCode::Char('9'));
-//         assert_eq!(app.tab, Tab::Disks);
-//     }
-//
-//     #[test]
-//     fn quit_keys() {
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::Char('q'));
-//         assert!(app.should_quit);
-//
-//         let (mut app, _) = fresh();
-//         app.handle_event(Event::Key(KeyEvent::new(
-//             KeyCode::Char('c'),
-//             KeyModifiers::CONTROL,
-//         )));
-//         assert!(app.should_quit);
-//     }
-//
-//     #[test]
-//     fn help_popup_opens_and_closes() {
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::Char('?'));
-//         assert_eq!(app.mode, Mode::Help);
-//         press(&mut app, KeyCode::Char('q')); // closes, does not quit
-//         assert_eq!(app.mode, Mode::Normal);
-//         assert!(!app.should_quit);
-//     }
-//
-//     #[test]
-//     fn refresh_interval_steps() {
-//         assert_eq!(step_interval(1000, true), 500);
-//         assert_eq!(step_interval(1000, false), 2000);
-//         assert_eq!(step_interval(200, true), 200);
-//         assert_eq!(step_interval(10_000, false), 10_000);
-//         assert_eq!(step_interval(750, true), 500);
-//         assert_eq!(step_interval(750, false), 1000);
-//
-//         let (mut app, _) = fresh();
-//         press(&mut app, KeyCode::Char('+'));
-//         assert_eq!(app.interval(), 500);
-//         press(&mut app, KeyCode::Char('-'));
-//         press(&mut app, KeyCode::Char('-'));
-//         assert_eq!(app.interval(), 2000);
-//     }
-//
-//     #[test]
-//     fn notices_are_shown() {
-//         let (mut app, _) = fresh();
-//         assert_eq!(app.notice(), None);
-//         app.handle_event(Event::Notice("done".into()));
-//         assert_eq!(app.notice(), Some("done"));
-//     }
-//
-//     #[test]
-//     fn history_grows_with_snapshots() {
-//         let (app, _) = fresh();
-//         assert_eq!(app.history.cpu_total.len(), 1);
-//     }
-// }
+    fn fresh() -> (App, mpsc::Receiver<Command>) {
+        let (tx, rx) = mpsc::channel();
+        let mut app = App::new(Theme::dark(), Arc::new(AtomicU64::new(1000)), tx);
+        app.handle_event(Event::Snapshot(Box::new(sample::snapshot())));
+        (app, rx)
+    }
+
+    fn press(app: &mut App, code: KeyCode) {
+        let mut key = KeyEvent::new(code, KeyModifiers::NONE);
+        key.kind = KeyEventKind::Press;
+        app.handle_event(Event::Key(key));
+    }
+
+    fn names(app: &App) -> Vec<&str> {
+        app.view
+            .iter()
+            .map(|&i| app.snapshot.procs[i].name.as_str())
+            .collect()
+    }
+
+    #[test]
+    fn default_sort_is_cpu_descending() {
+        let (app, _) = fresh();
+        assert_eq!(
+            names(&app),
+            ["firefox", "rust-analyzer", "Code", "init", "zsh"]
+        );
+    }
+
+    #[test]
+    fn sort_keys_and_direction_toggle() {
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::Tab);
+        assert_eq!(app.tab, Tab::Processes, "Processes");
+
+        press(&mut app, KeyCode::Char('m'));
+        assert_eq!(names(&app)[0], "firefox", "most memory first");
+
+        press(&mut app, KeyCode::Char('n'));
+        assert_eq!(
+            names(&app),
+            ["Code", "firefox", "init", "rust-analyzer", "zsh"],
+            "name A-Z, case-insensitive"
+        );
+
+        press(&mut app, KeyCode::Char('n'));
+        assert_eq!(names(&app)[0], "zsh", "same key reverses");
+
+        press(&mut app, KeyCode::Char('p'));
+        assert_eq!(names(&app)[0], "init", "PID 1 first");
+    }
+
+    #[test]
+    fn sort_keys_do_nothing_outside_processes_tab() {
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::Char('n'));
+        assert_eq!(app.sort, SortKey::Cpu);
+    }
+
+    #[test]
+    fn selection_follows_pid_when_order_changes() {
+        let (mut app, _) = fresh();
+        app.tab = Tab::Processes;
+        press(&mut app, KeyCode::Down);
+        assert_eq!(app.selected_process().unwrap().name, "rust-analyzer");
+
+        press(&mut app, KeyCode::Char('n'));
+        assert_eq!(app.selected_process().unwrap().name, "rust-analyzer");
+    }
+
+    #[test]
+    fn selection_is_clamped() {
+        let (mut app, _) = fresh();
+        app.tab = Tab::Processes;
+        press(&mut app, KeyCode::Up);
+        assert_eq!(app.table_state.selected(), Some(0), "Up");
+        press(&mut app, KeyCode::End);
+        assert_eq!(app.table_state.selected(), Some(4), "End");
+        press(&mut app, KeyCode::PageDown);
+        assert_eq!(app.table_state.selected(), Some(4), "PageDown");
+        press(&mut app, KeyCode::Home);
+        assert_eq!(app.table_state.selected(), Some(0), "Home");
+    }
+
+    #[test]
+    fn search_filters_by_name_user_and_pid() {
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::Char('/'));
+        assert_eq!(app.mode, Mode::Search, "search");
+        assert_eq!(app.tab, Tab::Processes, "processes");
+
+        for c in "RUST".chars() {
+            press(&mut app, KeyCode::Char(c));
+        }
+        assert_eq!(names(&app), ["rust-analyzer"], "rust-analyzer");
+
+        press(&mut app, KeyCode::Enter);
+        assert_eq!(app.mode, Mode::Normal, "normal");
+        assert_eq!(names(&app), ["rust-analyzer"], "filter is kept");
+
+        press(&mut app, KeyCode::Esc);
+        assert_eq!(app.view.len(), 5, "filter cleared");
+
+        press(&mut app, KeyCode::Char('/'));
+        for c in "alice".chars() {
+            press(&mut app, KeyCode::Char(c));
+        }
+        assert_eq!(app.view.len(), 4, "alice found");
+
+        press(&mut app, KeyCode::Esc);
+        assert_eq!(app.mode, Mode::Normal, "normal");
+        assert_eq!(app.view.len(), 5, "filter cleared");
+
+        press(&mut app, KeyCode::Char('/'));
+        for c in "200".chars() {
+            press(&mut app, KeyCode::Char(c));
+        }
+        assert_eq!(names(&app), ["zsh"], "by pid");
+    }
+
+    #[test]
+    fn q_is_typed_not_quit_while_searching() {
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::Char('/'));
+        press(&mut app, KeyCode::Char('q'));
+        assert!(!app.should_quit, "should not quit");
+        assert_eq!(app.search, "q");
+    }
+
+    #[test]
+    fn empty_filter_result_clears_selection() {
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::Char('/'));
+        for c in "zzzz".chars() {
+            press(&mut app, KeyCode::Char(c));
+        }
+        assert!(app.view.is_empty());
+        assert_eq!(app.table_state.selected(), None);
+        assert!(app.selected_process().is_none());
+    }
+
+    #[test]
+    fn kill_needs_confirmation() {
+        let (mut app, rx) = fresh();
+        app.tab = Tab::Processes;
+        press(&mut app, KeyCode::Char('K'));
+        assert_eq!(
+            app.mode,
+            Mode::ConfirmKill {
+                pid: 42,
+                name: "firefox".into()
+            }
+        );
+        press(&mut app, KeyCode::Char('n'));
+        assert_eq!(app.mode, Mode::Normal);
+        assert!(rx.try_recv().is_err());
+
+        press(&mut app, KeyCode::Char('K'));
+        press(&mut app, KeyCode::Char('y'));
+        assert_eq!(app.mode, Mode::Normal);
+        assert_eq!(rx.try_recv(), Ok(Command::Kill(42)));
+    }
+
+    #[test]
+    fn kill_key_only_works_on_processes_tab() {
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::Char('K'));
+        assert_eq!(app.mode, Mode::Normal);
+    }
+
+    #[test]
+    fn tabs_cycle_and_jump() {
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::BackTab);
+        assert_eq!(app.tab, Tab::Disks, "disks 1");
+        press(&mut app, KeyCode::Tab);
+        assert_eq!(app.tab, Tab::Overview, "overview");
+        press(&mut app, KeyCode::Char('3'));
+        assert_eq!(app.tab, Tab::Network, "network");
+        press(&mut app, KeyCode::Char('4'));
+        assert_eq!(app.tab, Tab::Disks, "disks 2");
+        press(&mut app, KeyCode::Char('9'));
+        assert_eq!(app.tab, Tab::Disks, "disks 3");
+    }
+
+    #[test]
+    fn quit_keys() {
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::Char('q'));
+        assert!(app.should_quit);
+
+        let (mut app, _) = fresh();
+        app.handle_event(Event::Key(KeyEvent::new(
+            KeyCode::Char('c'),
+            KeyModifiers::CONTROL,
+        )));
+        assert!(app.should_quit);
+    }
+
+    #[test]
+    fn help_popup_opens_and_closes() {
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::Char('?'));
+        assert_eq!(app.mode, Mode::Help, "help");
+        press(&mut app, KeyCode::Char('q'));
+        assert_eq!(app.mode, Mode::Normal, "normal");
+        assert!(!app.should_quit, "does not quit");
+    }
+
+    #[test]
+    fn refresh_interval_steps() {
+        assert_eq!(step_interval(1000, true), 500, "1");
+        assert_eq!(step_interval(1000, false), 2000, "2");
+        assert_eq!(step_interval(200, true), 200, "3");
+        assert_eq!(step_interval(10_000, false), 10_000, "4");
+        assert_eq!(step_interval(750, true), 500, "5");
+        assert_eq!(step_interval(750, false), 1000, "6");
+
+        let (mut app, _) = fresh();
+        press(&mut app, KeyCode::Char('+'));
+        assert_eq!(app.interval(), 500, "500");
+        press(&mut app, KeyCode::Char('-'));
+        press(&mut app, KeyCode::Char('-'));
+        assert_eq!(app.interval(), 2000, "2000");
+    }
+
+    #[test]
+    fn notices_are_shown() {
+        let (mut app, _) = fresh();
+        assert_eq!(app.notice(), None);
+        app.handle_event(Event::Notice("done".into()));
+        assert_eq!(app.notice(), Some("done"));
+    }
+
+    #[test]
+    fn history_grows_with_snapshots() {
+        let (mut app, _) = fresh();
+        assert_eq!(app.history.cpu_total.len(), 1);
+    }
+}
