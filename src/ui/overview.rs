@@ -154,7 +154,7 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
             };
             let cell = Rect {
                 x: column.x,
-                y: column.y,
+                y: column.y + r as u16,
                 width: column.width.saturating_sub(1),
                 height: 1,
             };
