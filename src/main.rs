@@ -22,7 +22,6 @@ use std::sync::{Arc, mpsc};
 use clap::Parser;
 use color_eyre::Result;
 use ratatui::DefaultTerminal;
-use ratatui::macros::ratatui_core::terminal;
 
 use crate::app::App;
 use crate::cli::Cli;
@@ -54,6 +53,12 @@ fn run(terminal: &mut DefaultTerminal, cli: &Cli, collector: Collector) -> Resul
 
     // Start collecting first, so real data is already waiting
     collector::spawn(collector, event_tx, command_rx, Arc::clone(&interval_ms));
+
+    // The splash reads the keyboard itself, so it must finish before the
+    // input thread starts competing for key events.
+    if !cli.no_splash && splash::run(terminal, &theme)? == splash::Outcome::Quit {
+        return Ok(());
+    }
     event::spawn_input(input_tx);
 
     let mut app = App::new(theme, interval_ms, command_tx);
