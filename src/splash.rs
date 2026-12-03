@@ -79,18 +79,16 @@ fn draw_dynamic_banner(frame: &mut Frame, area: Rect, theme: &Theme) {
 
     let area = centered_rect(width, height, area);
     let logo = Paragraph::new(Text::raw(art))
-        .style(Style::new().fg(theme.highlight_fg))
+        .style(Style::new().fg(theme.accent).bold())
         .alignment(Alignment::Left);
 
     frame.render_widget(logo, area);
 }
 
 fn draw_welcome_message(frame: &mut Frame, area: Rect, theme: &Theme) {
-    let block = Block::bordered();
     let greeting = Paragraph::new(MESSAGE)
         .centered()
-        .style(Style::new().fg(theme.highlight_fg))
-        .block(block);
+        .style(Style::new().fg(theme.accent).bold());
     frame.render_widget(greeting, area);
 }
 
