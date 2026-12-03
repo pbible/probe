@@ -1,9 +1,9 @@
 //! Probe: a terminal system monitor built with Ratatui.
 //!
 //! Threads:
-//! - the collector owns 'sysinfo' and sends ['event::Event::Snapshot']s
+//! - the collector owns 'sysinfo' and sends [`event::Event::Snapshot`]s
 //! - the input thread forwards key presses and resizes
-//! - the main thread owns ['app::App'], applies events and redraws
+//! - the main thread owns [`app::App`], applies events and redraws
 
 pub mod app;
 pub mod cli;
@@ -78,31 +78,3 @@ fn run(terminal: &mut DefaultTerminal, cli: &Cli, collector: Collector) -> Resul
     }
     Ok(())
 }
-
-//
-//     // Start collecting first, so real data is already waiting when the
-//     // splash ends.
-//     collector::spawn(collector, event_tx, command_rx, Arc::clone(&interval_ms));
-//
-//     // The splash reads the keyboard itself, so it must finish before the
-//     // input thread starts competing for key events.
-//     if !cli.no_splash && splash::run(terminal, &theme)? == splash::Outcome::Quit {
-//         return Ok(());
-//     }
-//     event::spawn_input(input_tx);
-//
-//     let mut app = App::new(theme, interval_ms, command_tx);
-//
-//     while !app.should_quit {
-//         terminal.draw(|frame| ui::render(frame, &mut app))?;
-//
-//         // Block for one event, then drain whatever else is queued so a burst
-//         // of input costs one redraw, not one per event.
-//         let Ok(first) = event_rx.recv() else { break };
-//         app.handle_event(first);
-//         while let Ok(next) = event_rx.try_recv() {
-//             app.handle_event(next);
-//         }
-//     }
-//     Ok(())
-// }

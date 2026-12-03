@@ -12,7 +12,7 @@ sysinfo = "0.40.4"
 
 [lints.rust]
 unsafe_code = "forbid"
-missing_docs = "warn"
+#missing_docs = "warn"
 unreachable_pub = "warn"
 unused_extern_crates = "warn"
 

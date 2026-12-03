@@ -1,5 +1,5 @@
-//! Rendering. Draws the current 'App' state; it never talks to 'sysinfo'.
-//! (It takes '&mut App' only because ratatui's 'TableState' is mutated while
+//! Rendering. Draws the current `App` state; it never talks to `sysinfo`.
+//! (It takes `&mut App` only because ratatui's `TableState` is mutated while
 //! rendering a table.)
 
 mod disks;

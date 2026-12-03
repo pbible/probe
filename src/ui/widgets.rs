@@ -13,7 +13,7 @@ pub(super) fn block<'a>(title: impl Into<Line<'a>>, theme: &Theme) -> Block<'a> 
         .title(title.into().style(Style::new().fg(theme.accent).bold()))
 }
 
-/// A one-line usage bar, colored green / yellow / red by 'ratio'.
+/// A one-line usage bar, colored green / yellow / red by `ratio`.
 pub(super) fn usage_bar<'a>(
     label: impl Into<Line<'a>>,
     ratio: f64,
@@ -27,7 +27,7 @@ pub(super) fn usage_bar<'a>(
         .label(label)
 }
 
-/// A 'width' x 'height' rectable centered in 'area (shrunk to fit).
+/// A `width` x `height` rectable centered in `area` (shrunk to fit).
 pub(super) fn centered_rect(width: u16, height: u16, area: Rect) -> Rect {
     let width = width.min(area.width);
     let height = height.min(area.height);

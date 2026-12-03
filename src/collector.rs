@@ -31,7 +31,7 @@ impl Collector {
     ///
     /// CPU and network values are deltas, so they only become meaningful from
     /// the second refresh on. The collector thread waits
-    /// ['MINIMUM_CPU_UPDATE_INTERVAL'] before the first real snapshot.
+    /// [`MINIMUM_CPU_UPDATE_INTERVAL`] before the first real snapshot.
     pub fn new() -> Result<Self, sysinfo::Error> {
         let mut sys = System::new()?;
         // Skip per-thread entries on Linux; we only list processes.
@@ -76,7 +76,7 @@ impl Collector {
             .iter()
             .map(|(name, data)| NetStats {
                 name: name.to_string_lossy().into_owned(),
-                // 'received()' is "bytes since the last refresh", so divide
+                // `received()` is "bytes since the last refresh", so divide
                 // by the real elapsed time, not the nominal interval.
                 rx_rate: (data.received() as f64 / secs) as u64,
                 tx_rate: (data.transmitted() as f64 / secs) as u64,
@@ -113,8 +113,7 @@ impl Collector {
                 user: p
                     .user_id()
                     .and_then(|uid| self.users.get_user_by_id(uid))
-                    .map(|u| u.name().to_owned())
-                    .unwrap_or_default(),
+                    .map_or_default(|u| u.name().to_owned()),
             })
             .collect();
 
@@ -129,12 +128,9 @@ impl Collector {
                 uptime_secs: System::uptime().unwrap_or_default(),
                 load: load.unwrap_or_default(),
             },
-            cpu_brand: cores
-                .first()
-                .map(|c| c.brand().to_owned())
-                .unwrap_or_default(),
+            cpu_brand: cores.first().map_or_default(|c| c.brand().to_owned()),
             cpu_total: self.sys.global_cpu_usage(),
-            cpu_cores: cores.iter().map(|c| c.usage()).collect(),
+            cpu_cores: cores.iter().map(sysinfo::Cpu::usage).collect(),
             mem: MemStats {
                 total: self.sys.total_memory(),
                 used: self.sys.used_memory(),
@@ -152,25 +148,25 @@ impl Collector {
         if pid <= 1 || pid == std::process::id() {
             return format!("Refusing to kill PID {pid}");
         }
-        match self.sys.process(Pid::from_u32(pid)) {
-            Some(p) => {
+        self.sys.process(Pid::from_u32(pid)).map_or_else(
+            || format!("Process {pid} no longer exists"),
+            |p| {
                 let name = p.name().to_string_lossy().into_owned();
                 if p.kill() {
                     format!("Sent kill signal to {name} ({pid})")
                 } else {
                     format!("Could not kill {name} ({pid}): permission denied?")
                 }
-            }
-            None => format!("Process {pid} no longer exists"),
-        }
+            },
+        )
     }
 }
 
 /// Run the collector on its own thread.
 ///
-/// If sends a ['Event::Snapshot'] every 'interval_ms' milliseconds (the value
+/// If sends a [`Event::Snapshot`] every `interval_ms` milliseconds (the value
 /// is re-read on every loop, so the UI can change it live) and handles
-/// ['Command']s as they arrive. The thread stops when either channel closes.
+/// [`Command`]s as they arrive. The thread stops when either channel closes.
 pub fn spawn(
     mut collector: Collector,
     tx: Sender<Event>,
@@ -181,10 +177,10 @@ pub fn spawn(
         let started = Instant::now();
         let mut last_tick: Option<Instant> = None;
         loop {
-            let due = match last_tick {
-                Some(t) => t + Duration::from_millis(interval_ms.load(Ordering::Relaxed)),
-                None => started + MINIMUM_CPU_UPDATE_INTERVAL,
-            };
+            let due = last_tick.map_or_else(
+                || started + MINIMUM_CPU_UPDATE_INTERVAL,
+                |t| t + Duration::from_millis(interval_ms.load(Ordering::Relaxed)),
+            );
             let wait = due.saturating_duration_since(Instant::now());
             match commands.recv_timeout(wait) {
                 Ok(Command::Kill(pid)) => {

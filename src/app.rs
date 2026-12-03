@@ -16,7 +16,7 @@ use crate::theme::Theme;
 /// Refresh intervals the '+' / '-' keys step through, in milliseconds.
 pub const INTERVALS: [u64; 6] = [200, 500, 1000, 2000, 5000, 10_000];
 
-/// How many rows PageUp / PageDown move.
+/// How many rows `PageUp` / `PageDown` move.
 const PAGE: isize = 10;
 
 /// How long a footer notice stays visible.
@@ -31,14 +31,14 @@ pub enum Tab {
 }
 
 impl Tab {
-    pub const ALL: [Tab; 4] = [Tab::Overview, Tab::Processes, Tab::Network, Tab::Disks];
+    pub const ALL: [Self; 4] = [Self::Overview, Self::Processes, Self::Network, Self::Disks];
 
-    pub fn title(self) -> &'static str {
+    pub const fn title(self) -> &'static str {
         match self {
-            Tab::Overview => "Overview",
-            Tab::Processes => "Processes",
-            Tab::Network => "Network",
-            Tab::Disks => "Disks",
+            Self::Overview => "Overview",
+            Self::Processes => "Processes",
+            Self::Network => "Network",
+            Self::Disks => "Disks",
         }
     }
 
@@ -84,9 +84,9 @@ pub struct App {
     pub snapshot: Snapshot,
     pub history: History,
 
-    /// Process table state. 'selected()' indexes into 'view'.
+    /// Process table state. `selected()` indexes into `view`.
     pub table_state: TableState,
-    /// Indices into 'snapshot.procs', filtered and sorted for display.
+    /// Indices into `snapshot.procs`, filtered and sorted for display.
     pub view: Vec<usize>,
     /// PID of the selected row, so the selection survives re-sorting.
     selected_pid: Option<u32>,
@@ -323,7 +323,7 @@ impl App {
     }
 }
 
-/// Move one step through ['INTERVALS'], clamping at both ends.
+/// Move one step through [`INTERVALS`], clamping at both ends.
 pub fn step_interval(current: u64, faster: bool) -> u64 {
     let idx = INTERVALS
         .iter()

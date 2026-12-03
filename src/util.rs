@@ -2,7 +2,7 @@
 
 const UNITS: [&str; 5] = ["B", "KiB", "MiB", "GiB", "TiB"];
 
-/// '1536' -> '"1.5 KiB"'.
+/// `1536` -> `"1.5 KiB"`.
 pub fn fmt_bytes(bytes: u64) -> String {
     let mut value = bytes as f64;
     let mut unit = 0;
@@ -17,12 +17,12 @@ pub fn fmt_bytes(bytes: u64) -> String {
     }
 }
 
-/// '1536' -> '"1.5 KiB/s"'.
+/// `1536` -> `"1.5 KiB/s"`.
 pub fn fmt_rate(bytes_per_sec: u64) -> String {
     format!("{}/s", fmt_bytes(bytes_per_sec))
 }
 
-/// '90061' -> '"1d 1h 1m"'
+/// `90061` -> `"1d 1h 1m"`
 pub fn fmt_duration(secs: u64) -> String {
     let days = secs / 86_400;
     let hours = (secs % 86_400) / 3_600;

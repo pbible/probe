@@ -64,7 +64,7 @@ pub struct DiskStats {
 }
 
 impl DiskStats {
-    pub fn used(&self) -> u64 {
+    pub const fn used(&self) -> u64 {
         self.total.saturating_sub(self.available)
     }
 
@@ -84,7 +84,7 @@ pub struct ProcInfo {
     pub user: String,
 }
 
-/// 'part / whole' clamped to 0..=1, and 0 when 'whole' is 0.
+/// `part / whole` clamped to 0..=1, and 0 when `whole` is 0.
 pub fn ratio(part: u64, whole: u64) -> f64 {
     if whole == 0 {
         0.0

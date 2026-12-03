@@ -164,7 +164,7 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
     }
 }
 
-/// The most recent 'width' samples, oldest first.
+/// The most recent `width` samples, oldest first.
 fn tail(history: &RingBuf<u64>, width: usize) -> Vec<u64> {
     let skip = history.len().saturating_sub(width);
     history.iter().skip(skip).copied().collect()

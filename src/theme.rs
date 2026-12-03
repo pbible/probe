@@ -24,7 +24,7 @@ pub struct Theme {
 }
 
 impl Theme {
-    pub fn dark() -> Self {
+    pub const fn dark() -> Self {
         Self {
             dim: Color::DarkGray,
             accent: Color::Cyan,
@@ -38,7 +38,7 @@ impl Theme {
         }
     }
 
-    pub fn light() -> Self {
+    pub const fn light() -> Self {
         Self {
             dim: Color::Gray,
             accent: Color::Blue,
@@ -52,7 +52,7 @@ impl Theme {
         }
     }
 
-    pub fn mono() -> Self {
+    pub const fn mono() -> Self {
         Self {
             dim: Color::Gray,
             accent: Color::White,

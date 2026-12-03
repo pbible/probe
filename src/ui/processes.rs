@@ -27,7 +27,7 @@ pub(super) fn render(frame: &mut Frame, area: Rect, app: &mut App) {
             ]),
             filter_area,
         );
-    };
+    }
 
     let arrow = if app.sort_desc { " ▼" } else { " ▲" };
     let heading = |label: &str, key: Option<SortKey>| {

@@ -23,7 +23,7 @@ pub enum Outcome {
     Done,
     /// The user pressed a key.
     Skipped,
-    /// The user press Ctrl_C; leave the program.
+    /// The user press `Ctrl_C`; leave the program.
     Quit,
 }
 
