@@ -16,45 +16,64 @@ pub mod theme;
 pub mod ui;
 pub mod util;
 
-//
-// use std::sync::atomic::AtomicU64;
-// use std::sync::{Arc, mpsc};
-//
-// use clap::Parser;
-// use color_eyre::Result;
-// use ratatui::DefaultTerminal;
-//
-// use crate::app::App;
-// use crate::cli::Cli;
-// use crate::collector::Collector;
-// use crate::theme::Theme;
+use std::sync::atomic::AtomicU64;
+use std::sync::{Arc, mpsc};
 
-fn main() {
-    println!("Hello, world!");
+use clap::Parser;
+use color_eyre::Result;
+use ratatui::DefaultTerminal;
+use ratatui::macros::ratatui_core::terminal;
+
+use crate::app::App;
+use crate::cli::Cli;
+use crate::collector::Collector;
+use crate::theme::Theme;
+
+fn main() -> Result<()> {
+    color_eyre::install()?;
+    let cli = Cli::parse();
+
+    // fail with a normal error message *before* the terminal has taken over.
+    let collector = Collector::new()?;
+
+    // 'init' switch to the alternate screen and installs a panic hook that
+    // restores the terminal first, so a crash never leaves it garbled.
+    let mut terminal = ratatui::init();
+    let result = run(&mut terminal, &cli, collector);
+    ratatui::restore();
+    result
 }
-//
-// fn main() -> Result<()> {
-//     color_eyre::install()?;
-//     let cli = Cli::parse();
-//
-//     // Fail with a normal error message *before* the terminal is taken over.
-//     let collector = Collector::new()?;
-//
-//     // `init` switches to the alternate screen and installs a panic hook that
-//     // restores the terminal first, so a crash never leaves it garbled.
-//     let mut terminal = ratatui::init();
-//     let result = run(&mut terminal, &cli, collector);
-//     ratatui::restore();
-//     result
-// }
-//
-// fn run(terminal: &mut DefaultTerminal, cli: &Cli, collector: Collector) -> Result<()> {
-//     let (event_tx, event_rx) = mpsc::channel();
-//     let (command_tx, command_rx) = mpsc::channel();
-//     let interval_ms = Arc::new(AtomicU64::new(cli.refresh));
-//
-//     let theme = Theme::from(cli.theme);
-//     let input_tx = event_tx.clone();
+
+fn run(terminal: &mut DefaultTerminal, cli: &Cli, collector: Collector) -> Result<()> {
+    let (event_tx, event_rx) = mpsc::channel();
+    let (command_tx, command_rx) = mpsc::channel();
+    let interval_ms = Arc::new(AtomicU64::new(cli.refresh));
+
+    let theme = Theme::from(cli.theme);
+    let input_tx = event_tx.clone();
+
+    // Start collecting first, so real data is already waiting
+    collector::spawn(collector, event_tx, command_rx, Arc::clone(&interval_ms));
+    event::spawn_input(input_tx);
+
+    let mut app = App::new(theme, interval_ms, command_tx);
+
+    while !app.should_quit {
+        terminal.draw(|frame| ui::render(frame, &mut app))?;
+
+        // Block for one event, then drain whatever else is queue so a burst
+        // or input costs one redraw, not one per event.
+        let Ok(first) = event_rx.recv() else {
+            break;
+        };
+        app.handle_event(first);
+        while let Ok(next) = event_rx.try_recv() {
+            app.handle_event(next);
+        }
+    }
+    Ok(())
+}
+
 //
 //     // Start collecting first, so real data is already waiting when the
 //     // splash ends.
