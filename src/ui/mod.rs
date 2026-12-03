@@ -177,125 +177,125 @@ mod tests {
             .collect::<Vec<_>>()
             .join("\n")
     }
+
+    #[test]
+    fn overview_shows_header_and_panels() {
+        let mut app = app();
+        let text = draw(&mut app, 100, 30);
+        for expected in [
+            "Probe",
+            "testbox",
+            "up 1d 1h 1m",
+            "Overview",
+            "Processes",
+            "Network",
+            "Disks",
+            "CPU 42%",
+            "Test CPU",
+            "Memory",
+            "Cores",
+            "6.0 GiB / 16.0 GiB",
+            "Swap",
+        ] {
+            assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
+        }
+    }
+
+    #[test]
+    fn processes_tab_lists_processes() {
+        let mut app = app();
+        app.tab = Tab::Processes;
+        let text = draw(&mut app, 100, 30);
+        for expected in [
+            "PID",
+            "firefox",
+            "rust-analyzer",
+            "alice",
+            "35.5",
+            "900.0 MiB",
+        ] {
+            assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
+        }
+    }
+
+    #[test]
+    fn processes_tab_shows_filter_line() {
+        let mut app = app();
+        // Type the filter through real key events so the view is refiltered.
+        for c in "/fire".chars() {
+            let key = KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE);
+            app.handle_event(Event::Key(key));
+        }
+        assert_eq!(app.tab, Tab::Processes);
+        let text = draw(&mut app, 100, 30);
+        assert!(text.contains("Filter: fire"), "{text}");
+        assert!(!text.contains("rust-analyzer"));
+    }
+
+    #[test]
+    fn network_tab_lists_interfaces() {
+        let mut app = app();
+        app.tab = Tab::Network;
+        let text = draw(&mut app, 100, 30);
+        for expected in ["eth0", "2.0 MiB/s", "512.0 KiB/s", "10.0 GiB"] {
+            assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
+        }
+    }
+
+    #[test]
+    fn disks_tab_lists_disks() {
+        let mut app = app();
+        app.tab = Tab::Disks;
+        let text = draw(&mut app, 100, 30);
+        for expected in ["nvme0n1p2", "ext4", "SSD", "300.0 GiB / 500.0 GiB", "60%"] {
+            assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
+        }
+    }
+
+    #[test]
+    fn kill_popup_names_the_process() {
+        let mut app = app();
+        app.tab = Tab::Processes;
+        app.mode = Mode::ConfirmKill {
+            pid: 42,
+            name: "firefox".into(),
+        };
+        let text = draw(&mut app, 100, 30);
+        assert!(text.contains("Kill firefox (PID 42)?"), "{text}");
+    }
+
+    #[test]
+    fn help_popup_lists_keys() {
+        let mut app = app();
+        app.mode = Mode::Help;
+        let text = draw(&mut app, 100, 30);
+        assert!(text.contains("Keybindings"), "{text}");
+        assert!(text.contains("Kill selected process"), "{text}");
+    }
+
+    #[test]
+    fn small_terminal_shows_message_instead_of_panicking() {
+        let mut app = app();
+        let text = draw(&mut app, 40, 10);
+        assert!(text.contains("Terminal too small"), "{text}");
+    }
+
+    #[test]
+    fn empty_snapshot_renders_on_every_tab() {
+        let (tx, rx) = mpsc::channel();
+        let mut app = App::new(Theme::mono(), Arc::new(AtomicU64::new(1000)), tx);
+        for tab in Tab::ALL {
+            app.tab = tab;
+            draw(&mut app, 80, 24);
+        }
+    }
+
+    #[test]
+    fn many_cores_do_not_panic() {
+        let mut app = app();
+        let mut snap = sample::snapshot();
+        snap.cpu_cores = (0..120).map(|i| (i % 100) as f32).collect();
+        app.handle_event(Event::Snapshot(Box::new(snap)));
+        draw(&mut app, 80, 24);
+    }
 }
-//     #[test]
-//     fn overview_shows_header_and_panels() {
-//         let mut app = app();
-//         let text = draw(&mut app, 100, 30);
-//         for expected in [
-//             "Pulse",
-//             "testbox",
-//             "up 1d 1h 1m",
-//             "Overview",
-//             "Processes",
-//             "Network",
-//             "Disks",
-//             "CPU 42%",
-//             "Test CPU",
-//             "Memory",
-//             "Cores",
-//             "6.0 GiB / 16.0 GiB",
-//             "Swap",
-//         ] {
-//             assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
-//         }
-//     }
-//
-//     #[test]
-//     fn processes_tab_lists_processes() {
-//         let mut app = app();
-//         app.tab = Tab::Processes;
-//         let text = draw(&mut app, 100, 30);
-//         for expected in [
-//             "PID",
-//             "firefox",
-//             "rust-analyzer",
-//             "alice",
-//             "35.5",
-//             "900.0 MiB",
-//         ] {
-//             assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
-//         }
-//     }
-//
-//     #[test]
-//     fn processes_tab_shows_filter_line() {
-//         let mut app = app();
-//         // Type the filter through real key events so the view is refiltered.
-//         for c in "/fire".chars() {
-//             let key = KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE);
-//             app.handle_event(Event::Key(key));
-//         }
-//         assert_eq!(app.tab, Tab::Processes);
-//         let text = draw(&mut app, 100, 30);
-//         assert!(text.contains("Filter: fire"), "{text}");
-//         assert!(!text.contains("rust-analyzer"));
-//     }
-//
-//     #[test]
-//     fn network_tab_lists_interfaces() {
-//         let mut app = app();
-//         app.tab = Tab::Network;
-//         let text = draw(&mut app, 100, 30);
-//         for expected in ["eth0", "2.0 MiB/s", "512.0 KiB/s", "10.0 GiB"] {
-//             assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
-//         }
-//     }
-//
-//     #[test]
-//     fn disks_tab_lists_disks() {
-//         let mut app = app();
-//         app.tab = Tab::Disks;
-//         let text = draw(&mut app, 100, 30);
-//         for expected in ["nvme0n1p2", "ext4", "SSD", "300.0 GiB / 500.0 GiB", "60%"] {
-//             assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
-//         }
-//     }
-//
-//     #[test]
-//     fn kill_popup_names_the_process() {
-//         let mut app = app();
-//         app.tab = Tab::Processes;
-//         app.mode = Mode::ConfirmKill {
-//             pid: 42,
-//             name: "firefox".into(),
-//         };
-//         let text = draw(&mut app, 100, 30);
-//         assert!(text.contains("Kill firefox (PID 42)?"), "{text}");
-//     }
-//
-//     #[test]
-//     fn help_popup_lists_keys() {
-//         let mut app = app();
-//         app.mode = Mode::Help;
-//         let text = draw(&mut app, 100, 30);
-//         assert!(text.contains("Keybindings"), "{text}");
-//         assert!(text.contains("Kill selected process"), "{text}");
-//     }
-//
-//     #[test]
-//     fn small_terminal_shows_message_instead_of_panicking() {
-//         let mut app = app();
-//         let text = draw(&mut app, 40, 10);
-//         assert!(text.contains("Terminal too small"), "{text}");
-//     }
-//
-//     #[test]
-//     fn empty_snapshot_renders_on_every_tab() {
-//         let (tx, _rx) = mpsc::channel();
-//         let mut app = App::new(Theme::mono(), Arc::new(AtomicU64::new(1000)), tx);
-//         for tab in Tab::ALL {
-//             app.tab = tab;
-//             draw(&mut app, 80, 24);
-//         }
-//     }
-//
-//     #[test]
-//     fn many_cores_do_not_panic() {
-//         let mut app = app();
-//         let mut snap = sample::snapshot();
-//         snap.cpu_cores = (0..128).map(|i| (i % 100) as f32).collect();
-//         app.handle_event(Event::Snapshot(Box::new(snap)));
-//         draw(&mut app, 80, 24);
-//     }
-// }
