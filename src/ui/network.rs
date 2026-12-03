@@ -9,7 +9,7 @@ use crate::app::App;
 use crate::history::{HISTORY_LEN, RingBuf};
 use crate::util::{fmt_bytes, fmt_rate};
 
-pub fn render(frame: &mut Frame, area: Rect, app: &App) {
+pub(super) fn render(frame: &mut Frame, area: Rect, app: &App) {
     let [chart_area, table_area] =
         Layout::vertical([Constraint::Percentage(55), Constraint::Percentage(45)]).areas(area);
     render_chart(frame, chart_area, app);

@@ -10,7 +10,7 @@ use crate::util::fmt_bytes;
 /// Height of one disk entry (border + one gauge line + border).
 const ENTRY_HEIGHT: u16 = 3;
 
-pub fn render(frame: &mut Frame, area: Rect, app: &App) {
+pub(super) fn render(frame: &mut Frame, area: Rect, app: &App) {
     let t = &app.theme;
     let disks = &app.snapshot.disks;
 

@@ -7,7 +7,7 @@ use figlet_rs::FIGlet;
 use ratatui::DefaultTerminal;
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use ratatui::prelude::*;
-use ratatui::widgets::{Block, Paragraph};
+use ratatui::widgets::Paragraph;
 
 use crate::theme::Theme;
 use crate::ui::{MIN_HEIGHT, MIN_WIDTH};

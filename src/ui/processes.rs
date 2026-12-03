@@ -9,7 +9,7 @@ use super::widgets::{block, centered_rect};
 use crate::app::{App, Mode, SortKey};
 use crate::util::fmt_bytes;
 
-pub fn render(frame: &mut Frame, area: Rect, app: &mut App) {
+pub(super) fn render(frame: &mut Frame, area: Rect, app: &mut App) {
     let t = app.theme;
     let show_filter = app.mode == Mode::Search || !app.search.is_empty();
     let [filter_area, table_area] = Layout::vertical([
@@ -100,7 +100,7 @@ pub fn render(frame: &mut Frame, area: Rect, app: &mut App) {
     );
 }
 
-pub fn render_kill_popup(frame: &mut Frame, area: Rect, app: &App, pid: u32, name: &str) {
+pub(super) fn render_kill_popup(frame: &mut Frame, area: Rect, app: &App, pid: u32, name: &str) {
     let t = &app.theme;
     let popup = centered_rect(52, 6, area);
     frame.render_widget(Clear, popup);

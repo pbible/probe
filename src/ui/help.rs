@@ -22,7 +22,7 @@ const KEYS: &[(&str, &str)] = &[
     ("q  Ctrl+C", "Quit"),
 ];
 
-pub fn render(frame: &mut Frame, area: Rect, app: &App) {
+pub(super) fn render(frame: &mut Frame, area: Rect, app: &App) {
     let t = &app.theme;
     let mut lines = vec![Line::from("")];
     for (key, action) in KEYS {

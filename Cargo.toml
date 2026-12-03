@@ -9,3 +9,31 @@ color-eyre = "0.6.5"
 figlet-rs = "1.0.0"
 ratatui = "0.30.2"
 sysinfo = "0.40.4"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+unused_extern_crates = "warn"
+
+[lints.clippy]
+# Enable broad groups with lower priority so individual rules can override them
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+
+# High-value cherry-picked lints from the "restriction" group
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+
+# Common noisy pedantic lints you may want to relax
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"

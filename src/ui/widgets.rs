@@ -6,7 +6,7 @@ use ratatui::widgets::{Block, BorderType, LineGauge};
 use crate::theme::Theme;
 
 /// A rounded block with a colored title.
-pub fn block<'a>(title: impl Into<Line<'a>>, theme: &Theme) -> Block<'a> {
+pub(super) fn block<'a>(title: impl Into<Line<'a>>, theme: &Theme) -> Block<'a> {
     Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(Style::new().fg(theme.dim))
@@ -14,7 +14,11 @@ pub fn block<'a>(title: impl Into<Line<'a>>, theme: &Theme) -> Block<'a> {
 }
 
 /// A one-line usage bar, colored green / yellow / red by 'ratio'.
-pub fn usage_bar<'a>(label: impl Into<Line<'a>>, ratio: f64, theme: &Theme) -> LineGauge<'a> {
+pub(super) fn usage_bar<'a>(
+    label: impl Into<Line<'a>>,
+    ratio: f64,
+    theme: &Theme,
+) -> LineGauge<'a> {
     let ratio = ratio.clamp(0.0, 1.0);
     LineGauge::default()
         .filled_style(Style::new().fg(theme.level(ratio * 100.0)))
@@ -24,7 +28,7 @@ pub fn usage_bar<'a>(label: impl Into<Line<'a>>, ratio: f64, theme: &Theme) -> L
 }
 
 /// A 'width' x 'height' rectable centered in 'area (shrunk to fit).
-pub fn centered_rect(width: u16, height: u16, area: Rect) -> Rect {
+pub(super) fn centered_rect(width: u16, height: u16, area: Rect) -> Rect {
     let width = width.min(area.width);
     let height = height.min(area.height);
     Rect {

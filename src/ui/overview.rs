@@ -9,7 +9,7 @@ use crate::app::App;
 use crate::history::{HISTORY_LEN, RingBuf};
 use crate::util::{fmt_bytes, fmt_rate};
 
-pub fn render(frame: &mut Frame, area: Rect, app: &App) {
+pub(super) fn render(frame: &mut Frame, area: Rect, app: &App) {
     let [left, right] =
         Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)]).areas(area);
     let [cpu_area, net_area] =
