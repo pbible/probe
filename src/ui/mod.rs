@@ -79,10 +79,18 @@ fn render_header(frame: &mut Frame, area: Rect, app: &App) {
     }
     push(format!("up {}", fmt_duration(sys.uptime_secs)));
     push(format!(
-        "load {:.2} {:.2} {:.2}",
+        "load {:.0}% {:.0}% {:.0}%",
         sys.load[0], sys.load[1], sys.load[2]
     ));
     push(format!("{} cores", app.snapshot.cpu_cores.len()));
+    if app.snapshot.sys.temp.is_some() {
+        push(format!(
+            "temp {:.0}°C",
+            app.snapshot.sys.temp.unwrap_or(0.0)
+        ));
+    } else {
+        push("temp --°C".to_string());
+    }
     push(format!("refresh {} ms", app.interval()));
 
     frame.render_widget(Line::from(spans), area);
@@ -282,7 +290,7 @@ mod tests {
 
     #[test]
     fn empty_snapshot_renders_on_every_tab() {
-        let (tx, rx) = mpsc::channel();
+        let (tx, _rx) = mpsc::channel();
         let mut app = App::new(Theme::mono(), Arc::new(AtomicU64::new(1000)), tx);
         for tab in Tab::ALL {
             app.tab = tab;

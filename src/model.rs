@@ -22,6 +22,7 @@ pub struct SysInfo {
     pub os: String,
     pub uptime_secs: u64,
     pub load: [f64; 3],
+    pub temp: Option<f32>,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -127,6 +128,7 @@ pub mod sample {
                 os: "TestOS 1.0".into(),
                 uptime_secs: 90_061,
                 load: [0.5, 0.4, 0.3],
+                temp: None,
             },
             cpu_brand: "Test CPU".into(),
             cpu_total: 42.0,

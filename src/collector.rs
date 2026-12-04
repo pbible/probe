@@ -10,8 +10,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use sysinfo::{
-    Disks, MINIMUM_CPU_UPDATE_INTERVAL, Networks, Pid, ProcessRefreshKind, ProcessesToUpdate,
-    System, UpdateKind, Users,
+    Components, Disks, MINIMUM_CPU_UPDATE_INTERVAL, Networks, Pid, ProcessRefreshKind,
+    ProcessesToUpdate, System, UpdateKind, Users,
 };
 
 use crate::event::{Command, Event};
@@ -127,6 +127,7 @@ impl Collector {
                     .unwrap_or_default(),
                 uptime_secs: System::uptime().unwrap_or_default(),
                 load: load.unwrap_or_default(),
+                temp: Self::get_temperature(),
             },
             cpu_brand: cores.first().map_or_default(|c| c.brand().to_owned()),
             cpu_total: self.sys.global_cpu_usage(),
@@ -141,6 +142,17 @@ impl Collector {
             disks,
             procs,
         }
+    }
+
+    fn get_temperature() -> Option<f32> {
+        let Ok(components) = Components::new_with_refreshed_list() else {
+            return None;
+        };
+        let temp: Option<f32> = components
+            .iter()
+            .filter(|x| x.label().contains("CPU"))
+            .find_map(sysinfo::Component::temperature);
+        temp
     }
 
     /// Send a kill signal and describe the outcome for the footer.
@@ -224,5 +236,11 @@ mod tests {
         let c = Collector::new().unwrap();
         assert!(c.kill(1).starts_with("Refusing"));
         assert!(c.kill(std::process::id()).starts_with("Refusing"));
+    }
+
+    #[test]
+    fn collects_cpu_temperature() {
+        let temp = Collector::get_temperature();
+        assert!(temp.is_some());
     }
 }
