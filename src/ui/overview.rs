@@ -149,7 +149,7 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
 
     for (c, column) in column_areas.iter().enumerate() {
         for r in 0..per_column {
-            let Some(&usage) = cores.get(c * per_column * r) else {
+            let Some(&usage) = cores.get(c * per_column + r) else {
                 break;
             };
             let cell = Rect {

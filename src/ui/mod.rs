@@ -87,7 +87,9 @@ fn render_header(frame: &mut Frame, area: Rect, app: &App) {
     push(format!("up {}", fmt_duration(sys.uptime_secs)));
     push(format!(
         "load {:.0}% {:.0}% {:.0}%",
-        sys.load[0], sys.load[1], sys.load[2]
+        sys.load[0] * 100.0,
+        sys.load[1] * 100.0,
+        sys.load[2] * 100.0
     ));
     push(format!("{} cores", app.snapshot.cpu_cores.len()));
     if app.snapshot.sys.temp.is_some() {
