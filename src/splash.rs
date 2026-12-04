@@ -66,8 +66,12 @@ pub fn run(terminal: &mut DefaultTerminal, theme: &Theme) -> Result<Outcome> {
 }
 
 fn draw_dynamic_banner(frame: &mut Frame, area: Rect, theme: &Theme) {
-    let font = FIGlet::slant().expect("built-in slant font");
-    let figure = font.convert(TITLE).expect("valid ASCII title");
+    let Ok(font) = FIGlet::slant() else {
+        return;
+    };
+    let Some(figure) = font.convert(TITLE) else {
+        return;
+    };
     let art = figure.to_string();
 
     let height = art.lines().count() as u16;

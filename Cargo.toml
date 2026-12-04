@@ -12,7 +12,7 @@ sysinfo = "0.40.4"
 
 [lints.rust]
 unsafe_code = "forbid"
-#missing_docs = "warn"
+missing_docs = "allow"
 unreachable_pub = "warn"
 unused_extern_crates = "warn"
 
@@ -37,3 +37,8 @@ module_name_repetitions = "allow"
 must_use_candidate = "allow"
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
+
+# Casting loss/truncation is acceptable for this application
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"

@@ -256,7 +256,7 @@ impl App {
 
     // ---- refresh rate -------------------------------------------------
 
-    fn step_interval(&mut self, faster: bool) {
+    fn step_interval(&self, faster: bool) {
         let next = step_interval(self.interval(), faster);
         self.interval_ms.store(next, AtomicOrdering::Relaxed);
     }
@@ -278,8 +278,8 @@ impl App {
         if self.view.is_empty() {
             return;
         }
-        let current = self.table_state.selected().unwrap_or(0) as isize;
-        let last = self.view.len() as isize - 1;
+        let current = self.table_state.selected().unwrap_or(0).cast_signed();
+        let last = self.view.len().cast_signed() - 1;
         self.select_row((current + delta).clamp(0, last) as usize);
     }
 
