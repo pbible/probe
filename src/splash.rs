@@ -12,7 +12,7 @@ use ratatui::widgets::Paragraph;
 use crate::theme::Theme;
 use crate::ui::{MIN_HEIGHT, MIN_WIDTH};
 
-const TOTAL_DURATION: u128 = 2000;
+const TOTAL_DURATION: u128 = 1000;
 const FRAME: Duration = Duration::from_millis(40);
 const TITLE: &str = "Probe";
 const MESSAGE: &str = "A System Monitor";
@@ -30,11 +30,36 @@ pub enum Outcome {
 /// Draw the splash
 pub fn draw(frame: &mut Frame, theme: &Theme) {
     let area = frame.area();
-    let [title, message] =
-        Layout::vertical([Constraint::Percentage(75), Constraint::Percentage(25)]).areas(area);
+    let Ok(font) = FIGlet::slant() else {
+        return;
+    };
+    let Some(figure) = font.convert(TITLE) else {
+        return;
+    };
+    let mut art = figure.to_string();
+    art.push_str(format!("{}\n", MESSAGE).as_str());
+    art.push_str(
+        format!(
+            "v{}.{}",
+            env!("CARGO_PKG_VERSION_MAJOR"),
+            env!("CARGO_PKG_VERSION_MINOR")
+        )
+        .as_str(),
+    );
 
-    draw_dynamic_banner(frame, title, theme);
-    draw_welcome_message(frame, message, theme);
+    let height = art.lines().count() as u16;
+    let width = art
+        .lines()
+        .map(|l| l.chars().count() as u16)
+        .max()
+        .unwrap_or(0);
+
+    let area = centered_rect(width, height, area);
+    let logo = Paragraph::new(Text::from(art))
+        .style(Style::new().fg(theme.accent).bold())
+        .alignment(Alignment::Center);
+
+    frame.render_widget(logo, area);
 }
 
 /// Play the splash. It reads the keyboard itself, so call it before the
@@ -63,37 +88,6 @@ pub fn run(terminal: &mut DefaultTerminal, theme: &Theme) -> Result<Outcome> {
         }
     }
     Ok(Outcome::Done)
-}
-
-fn draw_dynamic_banner(frame: &mut Frame, area: Rect, theme: &Theme) {
-    let Ok(font) = FIGlet::slant() else {
-        return;
-    };
-    let Some(figure) = font.convert(TITLE) else {
-        return;
-    };
-    let art = figure.to_string();
-
-    let height = art.lines().count() as u16;
-    let width = art
-        .lines()
-        .map(|l| l.chars().count() as u16)
-        .max()
-        .unwrap_or(0);
-
-    let area = centered_rect(width, height, area);
-    let logo = Paragraph::new(Text::raw(art))
-        .style(Style::new().fg(theme.accent).bold())
-        .alignment(Alignment::Left);
-
-    frame.render_widget(logo, area);
-}
-
-fn draw_welcome_message(frame: &mut Frame, area: Rect, theme: &Theme) {
-    let greeting = Paragraph::new(MESSAGE)
-        .centered()
-        .style(Style::new().fg(theme.accent).bold());
-    frame.render_widget(greeting, area);
 }
 
 fn centered_rect(width: u16, height: u16, area: Rect) -> Rect {
