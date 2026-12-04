@@ -607,7 +607,7 @@ mod tests {
 
     #[test]
     fn history_grows_with_snapshots() {
-        let (mut app, _) = fresh();
+        let (app, _) = fresh();
         assert_eq!(app.history.cpu_total.len(), 1);
     }
 }
