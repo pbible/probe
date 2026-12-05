@@ -100,3 +100,30 @@ fn centered_rect(width: u16, height: u16, area: Rect) -> Rect {
         height,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn generate_banner() {
+        let Ok(font) = FIGlet::slant() else {
+            return;
+        };
+        let Some(figure) = font.convert(TITLE) else {
+            return;
+        };
+        let mut art = figure.to_string();
+        art.push_str(format!("{}\n", MESSAGE).as_str());
+        art.push_str(
+            format!(
+                "v{}.{}",
+                env!("CARGO_PKG_VERSION_MAJOR"),
+                env!("CARGO_PKG_VERSION_MINOR")
+            )
+            .as_str(),
+        );
+        assert!(art.contains("System Monitor"));
+        println!("{art}");
+    }
+}
