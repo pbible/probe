@@ -128,7 +128,7 @@ pub mod sample {
                 os: "TestOS 1.0".into(),
                 uptime_secs: 90_061,
                 load: [0.5, 0.4, 0.3],
-                temp: None,
+                temp: Some(42.0),
             },
             cpu_brand: "Test CPU".into(),
             cpu_total: 42.0,
