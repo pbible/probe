@@ -15,7 +15,7 @@ use sysinfo::{
 };
 
 use crate::event::{Command, Event};
-use crate::model::{DiskStats, MemStats, NetStats, ProcInfo, Snapshot, SysInfo};
+use crate::model::{BattInfo, DiskStats, MemStats, NetStats, ProcInfo, Snapshot, SysInfo};
 
 pub struct Collector {
     sys: System,
@@ -141,6 +141,7 @@ impl Collector {
             nets,
             disks,
             procs,
+            batt: Self::get_battery_info(),
         }
     }
 
@@ -153,6 +154,28 @@ impl Collector {
             .filter(|x| x.label().contains("CPU"))
             .find_map(sysinfo::Component::temperature);
         temp
+    }
+
+    fn get_battery_info() -> Option<BattInfo> {
+        let Ok(manager) = battery::Manager::new() else {
+            return None;
+        };
+        let Ok(batteries) = manager.batteries() else {
+            return None;
+        };
+
+        for maybe_battery in batteries {
+            let Ok(bat) = maybe_battery else {
+                continue;
+            };
+
+            return Some(BattInfo {
+                state: bat.state(),
+                state_of_charge: bat.state_of_charge(),
+            });
+        }
+
+        None
     }
 
     /// Send a kill signal and describe the outcome for the footer.
@@ -242,5 +265,11 @@ mod tests {
     fn collects_cpu_temperature() {
         let temp = Collector::get_temperature();
         assert!(temp.is_some());
+    }
+
+    #[test]
+    fn collects_battery_metrics() {
+        let batt = Collector::get_battery_info();
+        assert!(batt.is_some());
     }
 }

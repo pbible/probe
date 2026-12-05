@@ -4,6 +4,7 @@ version = "0.1.1"
 edition = "2024"
 
 [dependencies]
+battery = "0.7.8"
 clap = { version = "4.6.8", features = ["derive"] }
 color-eyre = "0.6.5"
 figlet-rs = "1.0.0"

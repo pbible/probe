@@ -14,13 +14,18 @@ pub(super) fn render(frame: &mut Frame, area: Rect, app: &App) {
         Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)]).areas(area);
     let [cpu_area, net_area] =
         Layout::vertical([Constraint::Percentage(62), Constraint::Percentage(38)]).areas(left);
-    let [mem_area, cores_area] =
-        Layout::vertical([Constraint::Length(4), Constraint::Min(3)]).areas(right);
+    let [mem_area, cores_area, battery_area] = Layout::vertical([
+        Constraint::Length(4),
+        Constraint::Min(3),
+        Constraint::Length(3),
+    ])
+    .areas(right);
 
     render_cpu_chart(frame, cpu_area, app);
     render_network(frame, net_area, app);
     render_memory(frame, mem_area, app);
     render_cores(frame, cores_area, app);
+    render_battery(frame, battery_area, app);
 }
 
 fn render_cpu_chart(frame: &mut Frame, area: Rect, app: &App) {
@@ -162,6 +167,32 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
             frame.render_widget(usage_bar(label, f64::from(usage) / 100.0, t), cell);
         }
     }
+}
+
+fn render_battery(frame: &mut Frame, area: Rect, app: &App) {
+    let t = &app.theme;
+    let outer = block(" Battery ", t);
+    let inner = outer.inner(area);
+    frame.render_widget(outer, area);
+    let sep = Span::styled(" . ", Style::new().fg(t.dim));
+
+    let Some(batt) = &app.snapshot.batt else {
+        let line = Line::raw("No Battery Present").style(Style::new().fg(t.warn));
+        frame.render_widget(line, inner);
+        return;
+    };
+
+    let mut spans = vec![Span::styled(
+        format!("State: {}", batt.state),
+        Style::new().fg(t.good).bold(),
+    )];
+    if batt.state.to_string() != "full" {
+        spans.push(sep.clone());
+        let charge: f32 = batt.state_of_charge.value;
+        spans.push(Span::raw(format!("Remaining: {:.0}%", charge * 100.0)));
+    }
+
+    frame.render_widget(Line::from(spans), inner);
 }
 
 /// The most recent `width` samples, oldest first.

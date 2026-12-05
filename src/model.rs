@@ -2,6 +2,9 @@
 //!
 //! Nothing in here depends on 'sysinfo', so the UI stays easy to test.
 
+use battery::State;
+use battery::units::Ratio;
+
 #[derive(Clone, Debug, Default)]
 pub struct Snapshot {
     pub sys: SysInfo,
@@ -14,6 +17,7 @@ pub struct Snapshot {
     pub nets: Vec<NetStats>,
     pub disks: Vec<DiskStats>,
     pub procs: Vec<ProcInfo>,
+    pub batt: Option<BattInfo>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -83,6 +87,12 @@ pub struct ProcInfo {
     pub mem: u64,
     pub status: String,
     pub user: String,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct BattInfo {
+    pub state: State,
+    pub state_of_charge: Ratio,
 }
 
 /// `part / whole` clamped to 0..=1, and 0 when `whole` is 0.
