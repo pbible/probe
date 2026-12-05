@@ -37,7 +37,7 @@ pub fn draw(frame: &mut Frame, theme: &Theme) {
         return;
     };
     let mut art = figure.to_string();
-    art.push_str(format!("{}\n", MESSAGE).as_str());
+    art.push_str(format!("{MESSAGE}\n").as_str());
     art.push_str(
         format!(
             "v{}.{}",
