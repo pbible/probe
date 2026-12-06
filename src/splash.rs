@@ -38,14 +38,7 @@ pub fn draw(frame: &mut Frame, theme: &Theme) {
     };
     let mut art = figure.to_string();
     art.push_str(format!("{MESSAGE}\n").as_str());
-    art.push_str(
-        format!(
-            "v{}.{}",
-            env!("CARGO_PKG_VERSION_MAJOR"),
-            env!("CARGO_PKG_VERSION_MINOR")
-        )
-        .as_str(),
-    );
+    art.push_str(format!("v{}", env!("CARGO_PKG_VERSION")).as_str());
 
     let height = art.lines().count() as u16;
     let width = art
