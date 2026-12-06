@@ -67,11 +67,7 @@ fn render_header(frame: &mut Frame, area: Rect, app: &App) {
     let sep = Span::styled(" . ", Style::new().fg(t.dim));
 
     let mut spans = vec![Span::styled(
-        format!(
-            " * Probe {}.{}",
-            env!("CARGO_PKG_VERSION_MAJOR"),
-            env!("CARGO_PKG_VERSION_MINOR")
-        ),
+        format!(" * Probe v{}", env!("CARGO_PKG_VERSION")),
         Style::new().fg(t.accent).bold(),
     )];
     let mut push = |text: String| {

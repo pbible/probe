@@ -168,20 +168,17 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
                 width: column.width.saturating_sub(1),
                 height: 1,
             };
-            let label = format!("{:>2} {:>3.0}%", c * per_column + r, usage);
+            let label = format!("{:>2} {:>3.0}%", c * per_column + r + 1, usage);
             frame.render_widget(usage_bar(label, f64::from(usage) / 100.0, t), cell);
         }
     }
 
-    let mut spans = vec![Span::styled(
-        format!(
-            "Load avg: {:.0}% {:.0}% {:.0}%",
-            sys.load[0] * 100.0,
-            sys.load[1] * 100.0,
-            sys.load[2] * 100.0
-        ),
-        Style::new().fg(t.good).bold(),
-    )];
+    let mut spans = vec![Span::raw(format!(
+        "Load avg: {:.0}% {:.0}% {:.0}%",
+        sys.load[0] * 100.0,
+        sys.load[1] * 100.0,
+        sys.load[2] * 100.0
+    ))];
     spans.push(sep.clone());
     if sys.temp.is_some() {
         spans.push(Span::raw(format!("Temp {:.0}°C", sys.temp.unwrap_or(0.0))));
@@ -200,15 +197,12 @@ fn render_battery(frame: &mut Frame, area: Rect, app: &App) {
     let sep = Span::styled(" . ", Style::new().fg(t.dim));
 
     let Some(batt) = &app.snapshot.batt else {
-        let line = Line::raw("No Battery Present").style(Style::new().fg(t.warn));
+        let line = Line::raw("No Battery Present").style(Style::new().fg(t.dim));
         frame.render_widget(line, inner);
         return;
     };
 
-    let mut spans = vec![Span::styled(
-        format!("State: {}", batt.state),
-        Style::new().fg(t.good).bold(),
-    )];
+    let mut spans = vec![Span::raw(format!("State: {}", batt.state))];
     if batt.state.to_string() != "full" {
         spans.push(sep.clone());
         let charge: f32 = batt.state_of_charge.value;
