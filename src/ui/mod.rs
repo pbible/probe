@@ -85,21 +85,6 @@ fn render_header(frame: &mut Frame, area: Rect, app: &App) {
         push(sys.os.clone());
     }
     push(format!("up {}", fmt_duration(sys.uptime_secs)));
-    push(format!(
-        "load {:.0}% {:.0}% {:.0}%",
-        sys.load[0] * 100.0,
-        sys.load[1] * 100.0,
-        sys.load[2] * 100.0
-    ));
-    push(format!("{} cores", app.snapshot.cpu_cores.len()));
-    if app.snapshot.sys.temp.is_some() {
-        push(format!(
-            "temp {:.0}°C",
-            app.snapshot.sys.temp.unwrap_or(0.0)
-        ));
-    } else {
-        push("temp --°C".to_string());
-    }
     push(format!("refresh {} ms", app.interval()));
 
     frame.render_widget(Line::from(spans), area);

@@ -137,12 +137,17 @@ fn render_memory(frame: &mut Frame, area: Rect, app: &App) {
 /// One bar per core, flowing into extra colums when there are many cores.
 fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
     let t = &app.theme;
+    let sys = &app.snapshot.sys;
     let cores = &app.snapshot.cpu_cores;
     let outer = block(format!(" Cores ({}) ", cores.len()), t);
     let inner = outer.inner(area);
     frame.render_widget(outer, area);
+    let sep = Span::styled(" . ", Style::new().fg(t.dim));
 
-    let rows = usize::from(inner.height);
+    let [table_area, stats_area] =
+        Layout::vertical([Constraint::Min(3), Constraint::Length(1)]).areas(inner);
+
+    let rows = usize::from(table_area.height);
     if rows == 0 || cores.is_empty() {
         return;
     }
@@ -150,7 +155,7 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
     let columns = cores.len().div_ceil((rows).max(1));
     let per_column = cores.len().div_ceil(columns);
     let column_areas =
-        Layout::horizontal(vec![Constraint::Ratio(1, columns as u32); columns]).split(inner);
+        Layout::horizontal(vec![Constraint::Ratio(1, columns as u32); columns]).split(table_area);
 
     for (c, column) in column_areas.iter().enumerate() {
         for r in 0..per_column {
@@ -167,6 +172,24 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
             frame.render_widget(usage_bar(label, f64::from(usage) / 100.0, t), cell);
         }
     }
+
+    let mut spans = vec![Span::styled(
+        format!(
+            "Load avg: {:.0}% {:.0}% {:.0}%",
+            sys.load[0] * 100.0,
+            sys.load[1] * 100.0,
+            sys.load[2] * 100.0
+        ),
+        Style::new().fg(t.good).bold(),
+    )];
+    spans.push(sep.clone());
+    if sys.temp.is_some() {
+        spans.push(Span::raw(format!("Temp {:.0}°C", sys.temp.unwrap_or(0.0))));
+    } else {
+        spans.push(Span::raw("Temp --°C".to_string()));
+    }
+
+    frame.render_widget(Line::from(spans), stats_area);
 }
 
 fn render_battery(frame: &mut Frame, area: Rect, app: &App) {
