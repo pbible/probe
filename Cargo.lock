@@ -1321,6 +1321,7 @@ dependencies = [
  "figlet-rs",
  "ratatui",
  "sysinfo",
+ "widgets",
 ]
 
 [[package]]
@@ -2179,6 +2180,13 @@ dependencies = [
  "lazy_static",
  "serde",
  "wezterm-dynamic",
+]
+
+[[package]]
+name = "widgets"
+version = "0.1.0"
+dependencies = [
+ "ratatui",
 ]
 
 [[package]]

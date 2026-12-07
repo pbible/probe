@@ -4,6 +4,7 @@ use ratatui::prelude::*;
 use ratatui::widgets::{Block, BorderType, LineGauge};
 
 use crate::theme::Theme;
+use widgets::meter::Meter;
 
 /// A rounded block with a colored title.
 pub(super) fn block<'a>(title: impl Into<Line<'a>>, theme: &Theme) -> Block<'a> {
@@ -21,6 +22,14 @@ pub(super) fn usage_bar<'a>(
 ) -> LineGauge<'a> {
     let ratio = ratio.clamp(0.0, 1.0);
     LineGauge::default()
+        .filled_style(Style::new().fg(theme.level(ratio * 100.0)))
+        .unfilled_style(Style::new().fg(theme.dim))
+        .ratio(ratio)
+        .label(label)
+}
+
+pub(super) fn usage_meter<'a>(label: impl Into<Line<'a>>, ratio: f64, theme: &Theme) -> Meter<'a> {
+    Meter::default()
         .filled_style(Style::new().fg(theme.level(ratio * 100.0)))
         .unfilled_style(Style::new().fg(theme.dim))
         .ratio(ratio)

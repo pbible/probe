@@ -10,6 +10,7 @@ color-eyre = "0.6.5"
 figlet-rs = "1.0.0"
 ratatui = "0.30.2"
 sysinfo = "0.40.4"
+widgets = { path = "../widgets" }
 
 [lints.rust]
 unsafe_code = "forbid"

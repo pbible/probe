@@ -4,7 +4,7 @@ use ratatui::prelude::*;
 use ratatui::symbols::Marker;
 use ratatui::widgets::{Axis, Chart, Dataset, GraphType, Sparkline};
 
-use super::widgets::{block, usage_bar};
+use super::widgets::{block, usage_bar, usage_meter};
 use crate::app::App;
 use crate::history::{HISTORY_LEN, RingBuf};
 use crate::util::{fmt_bytes, fmt_rate};
@@ -169,7 +169,7 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
                 height: 1,
             };
             let label = format!("{:>2} {:>3.0}%", c * per_column + r + 1, usage);
-            frame.render_widget(usage_bar(label, f64::from(usage) / 100.0, t), cell);
+            frame.render_widget(usage_meter(label, f64::from(usage) / 100.0, t), cell);
         }
     }
 
