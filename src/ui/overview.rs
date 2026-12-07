@@ -137,6 +137,7 @@ fn render_memory(frame: &mut Frame, area: Rect, app: &App) {
 /// One bar per core, flowing into extra colums when there are many cores.
 fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
     let t = &app.theme;
+    let snap = &app.snapshot;
     let sys = &app.snapshot.sys;
     let cores = &app.snapshot.cpu_cores;
     let outer = block(format!(" Cores ({}) ", cores.len()), t);
@@ -144,8 +145,12 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
     frame.render_widget(outer, area);
     let sep = Span::styled(" . ", Style::new().fg(t.dim));
 
-    let [table_area, stats_area] =
-        Layout::vertical([Constraint::Min(3), Constraint::Length(1)]).areas(inner);
+    let [table_area, total_area, stats_area] = Layout::vertical([
+        Constraint::Min(3),
+        Constraint::Length(1),
+        Constraint::Length(1),
+    ])
+    .areas(inner);
 
     let rows = usize::from(table_area.height);
     if rows == 0 || cores.is_empty() {
@@ -168,10 +173,19 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
                 width: column.width.saturating_sub(1),
                 height: 1,
             };
-            let label = format!("{:>2} {:>3.0}%", c * per_column + r + 1, usage);
-            frame.render_widget(usage_meter(label, f64::from(usage) / 100.0, t), cell);
+            let label = format!("C{:>1} {:>3.0}%", c * per_column + r + 1, usage);
+            frame.render_widget(usage_bar(label, f64::from(usage) / 100.0, t), cell);
         }
     }
+
+    frame.render_widget(
+        usage_meter(
+            format!("CPU {:>3.0}%", snap.cpu_total as f64),
+            snap.cpu_total as u16,
+            t,
+        ),
+        total_area,
+    );
 
     let mut spans = vec![Span::raw(format!(
         "Load avg: {:.0}% {:.0}% {:.0}%",

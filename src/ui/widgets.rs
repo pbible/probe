@@ -28,11 +28,15 @@ pub(super) fn usage_bar<'a>(
         .label(label)
 }
 
-pub(super) fn usage_meter<'a>(label: impl Into<Line<'a>>, ratio: f64, theme: &Theme) -> Meter<'a> {
+pub(super) fn usage_meter<'a>(
+    label: impl Into<Line<'a>>,
+    percent: u16,
+    theme: &Theme,
+) -> Meter<'a> {
     Meter::default()
-        .filled_style(Style::new().fg(theme.level(ratio * 100.0)))
+        .filled_style(Style::new().fg(theme.level(percent as f64)))
         .unfilled_style(Style::new().fg(theme.dim))
-        .ratio(ratio)
+        .percent(percent)
         .label(label)
 }
 
