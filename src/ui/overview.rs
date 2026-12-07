@@ -186,7 +186,7 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
         spans.push(Span::raw("Temp --°C".to_string()));
     }
 
-    frame.render_widget(Line::from(spans), stats_area);
+    frame.render_widget(Line::from(spans).alignment(Alignment::Right), stats_area);
 }
 
 fn render_battery(frame: &mut Frame, area: Rect, app: &App) {
