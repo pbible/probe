@@ -4,7 +4,7 @@ use ratatui::prelude::*;
 use ratatui::symbols::Marker;
 use ratatui::widgets::{Axis, Chart, Dataset, GraphType, Sparkline};
 
-use super::widgets::{block, usage_bar, usage_meter};
+use super::widgets::{block, usage_bar, usage_graph, usage_meter};
 use crate::app::App;
 use crate::history::{HISTORY_LEN, RingBuf};
 use crate::util::{fmt_bytes, fmt_rate};
@@ -145,8 +145,9 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
     frame.render_widget(outer, area);
     let sep = Span::styled(" . ", Style::new().fg(t.dim));
 
-    let [table_area, total_area, stats_area] = Layout::vertical([
+    let [table_area, total_area, graph_area, stats_area] = Layout::vertical([
         Constraint::Min(3),
+        Constraint::Length(1),
         Constraint::Length(1),
         Constraint::Length(1),
     ])
@@ -185,6 +186,19 @@ fn render_cores(frame: &mut Frame, area: Rect, app: &App) {
             t,
         ),
         total_area,
+    );
+
+    let data: Vec<f64> = app
+        .history
+        .cpu_total
+        .iter()
+        .enumerate()
+        .map(|(_, v)| *v)
+        .collect();
+
+    frame.render_widget(
+        usage_graph(format!("CPU {}", data.len()), data, t),
+        graph_area,
     );
 
     let mut spans = vec![Span::raw(format!(

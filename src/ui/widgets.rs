@@ -4,6 +4,7 @@ use ratatui::prelude::*;
 use ratatui::widgets::{Block, BorderType, LineGauge};
 
 use crate::theme::Theme;
+use widgets::graph::Graph;
 use widgets::meter::Meter;
 
 /// A rounded block with a colored title.
@@ -37,6 +38,17 @@ pub(super) fn usage_meter<'a>(
         .filled_style(Style::new().fg(theme.level(percent as f64)))
         .unfilled_style(Style::new().fg(theme.dim))
         .percent(percent)
+        .label(label)
+}
+
+pub(super) fn usage_graph<'a>(
+    label: impl Into<Line<'a>>,
+    data: Vec<f64>,
+    theme: &Theme,
+) -> Graph<'a> {
+    Graph::default()
+        .style(Style::new().fg(theme.accent))
+        .data(data)
         .label(label)
 }
 
